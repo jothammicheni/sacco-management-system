@@ -5,5 +5,6 @@ public enum TransactionType {
     WITHDRAWAL,
     DIVIDEND,
     FEE,
-    REVERSAL
+    REVERSAL,
+    TRANSFER
 }

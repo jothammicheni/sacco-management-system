@@ -1,5 +1,6 @@
 package com.example.saccotransactionservice.controller;
 
+import com.example.saccotransactionservice.dto.TransferRequest;
 import com.example.saccotransactionservice.entity.Transaction;
 import com.example.saccotransactionservice.enums.PaymentChannel;
 import com.example.saccotransactionservice.service.LedgerServiceImpl;
@@ -23,11 +24,6 @@ public class LedgerController {
 
     private final LedgerServiceImpl ledgerService;
 
-    /**
-     * POST /api/v1/ledger/deposits
-     * Idempotent on `reference` — re-posting the same reference returns the
-     * existing transaction instead of creating a duplicate.
-     */
     @PostMapping("/deposits")
     public ResponseEntity<DepositResponse> postDeposit(
             @Valid @RequestBody DepositRequest request) {
@@ -47,7 +43,17 @@ public class LedgerController {
                 .body(DepositResponse.from(tx));
     }
 
-    // ---------- Request / Response DTOs ----------
+    @PostMapping("/transfers")              // ← plural, consistent with /deposits
+    public ResponseEntity<TransferResponse> postTransfer(
+            @Valid @RequestBody TransferRequest transferRequest) {
+
+        Transaction tx = ledgerService.postTransfer(transferRequest);
+
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(TransferResponse.from(tx));
+    }
+
+    // ---------- DTOs ----------
 
     public record DepositRequest(
             @NotBlank @Size(max = 100) String reference,
@@ -76,6 +82,28 @@ public class LedgerController {
                     tx.getTransactionUuid(),
                     tx.getTransactionReference(),
                     tx.getAccountNumber(),
+                    tx.getAmount(),
+                    tx.getStatus().name(),
+                    tx.getPaymentChannel().name()
+            );
+        }
+    }
+
+    public record TransferResponse(
+            Long id,
+            String transactionUuid,
+            String transactionReference,
+            String fromAccountNumber,
+            BigDecimal amount,
+            String status,
+            String paymentChannel
+    ) {
+        public static TransferResponse from(Transaction tx) {
+            return new TransferResponse(
+                    tx.getId(),
+                    tx.getTransactionUuid(),
+                    tx.getTransactionReference(),
+                    tx.getAccountNumber(),      // header's accountNumber is the sender
                     tx.getAmount(),
                     tx.getStatus().name(),
                     tx.getPaymentChannel().name()

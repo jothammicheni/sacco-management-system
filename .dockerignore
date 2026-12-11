@@ -1,0 +1,15 @@
+
+**/target/
+**/.git/
+**/.idea/
+**/.vscode/
+**/.settings/
+**/.classpath
+**/.project
+**/logs/
+**/*.log
+
+.gitignore
+docker-compose.override.yml
+.env
+.env.*

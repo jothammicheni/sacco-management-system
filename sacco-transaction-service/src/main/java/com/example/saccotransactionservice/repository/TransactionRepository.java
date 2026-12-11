@@ -9,7 +9,7 @@ import java.util.Optional;
 
 public interface TransactionRepository extends JpaRepository<Transaction, Long> {
 
-    boolean existsByTransactionReference(String transactionReference);
+    boolean existsByTransactionReferenceIgnoreCase(String transactionReference);
 
     Optional<Transaction> findByTransactionReference(String transactionReference);
 
